@@ -1315,11 +1315,13 @@ procedure TJvTrayIcon.SetCurrentIcon(Value: TIcon);
 begin
   FCurrentIcon.Assign(Value);
   FIconData.hIcon := FCurrentIcon.Handle;
-  if tisTrayIconVisible in FState then
-    //    if FIconData.hIcon = 0 then
-    //      HideTrayIcon
-    //    else
-    NotifyIcon(NIF_ICON, NIM_MODIFY);
+  if (tisTrayIconVisible in FState) and not NotifyIcon(NIF_ICON, NIM_MODIFY) then
+  begin
+    Exclude(FState, tisTrayIconVisible);
+    ShowTrayIcon;
+    //AIrza A refused add may mean the icon is still there (Explorer hung during the update), so the next update modifies it again
+    Include(FState, tisTrayIconVisible);
+  end;
 end;
 
 procedure TJvTrayIcon.SetDelay(const Value: Cardinal);
